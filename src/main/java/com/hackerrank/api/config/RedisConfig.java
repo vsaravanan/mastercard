@@ -6,26 +6,37 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.repository.configuration.EnableRedisRepositories;
+import org.springframework.data.redis.serializer.GenericToStringSerializer;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
 @EnableRedisRepositories
 public class RedisConfig {
 
-    @Value("${redis.host}")
-    private String redisHostName;
+    @Value("${spring.redis.host:localhost}")
+    private String redisHost;
 
-    @Value("${redis.port}")
+    @Value("${spring.redis.port:6379}")
     private Integer redisPort;
 
     @Bean
     public JedisConnectionFactory jedisConnectionFactory() {
-        //TODO
-        return null;
+        JedisConnectionFactory jedisConnectionFactory = new JedisConnectionFactory();
+        jedisConnectionFactory.setHostName(redisHost);
+        jedisConnectionFactory.setPort(redisPort);
+        jedisConnectionFactory.setUsePool(true);
+        return jedisConnectionFactory;
     }
 
     @Bean
     public RedisTemplate<String, Object> redisTemplate() {
-        //TODO
-        return null;
+        RedisTemplate<String, Object> redisTmp = new RedisTemplate<>();
+        redisTmp.setConnectionFactory(jedisConnectionFactory());
+        redisTmp.setKeySerializer(new StringRedisSerializer());
+        redisTmp.setValueSerializer(new GenericToStringSerializer<>(Object.class));
+        redisTmp.setHashKeySerializer(new StringRedisSerializer());
+        redisTmp.setHashValueSerializer(new GenericToStringSerializer<>(Object.class));
+        redisTmp.afterPropertiesSet();
+        return redisTmp;
     }
 }

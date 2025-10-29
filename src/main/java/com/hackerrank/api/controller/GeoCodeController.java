@@ -12,7 +12,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/redis")
 public class GeoCodeController {
-    private final GeoCodeRepository geocodeRepository;
+
+    @Autowired
+    private GeoCodeRepository geocodeRepository;
 
     @Autowired
     public GeoCodeController(GeoCodeRepository geocodeRepository) {
@@ -22,19 +24,39 @@ public class GeoCodeController {
     //create geocode
     @PostMapping("/geocode")
     public ResponseEntity<GeoCode> createGeocode(@RequestBody GeoCode geocode) {
-        GeoCode _tutorial = geocodeRepository.save(geocode);
-        return new ResponseEntity<>(_tutorial, HttpStatus.CREATED);
+        try {
+            GeoCode _tutorial = geocodeRepository.save(geocode);
+            return new ResponseEntity<>(_tutorial, HttpStatus.CREATED);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @GetMapping("/geocode")
     public ResponseEntity<List<GeoCode>> getGeocodes() {
-        List<GeoCode> list = geocodeRepository.findAll();
-        return new ResponseEntity<>(list, HttpStatus.OK);
+
+        try {
+            List<GeoCode> geoCodes = geocodeRepository.findAll();
+
+            if (geoCodes.isEmpty()) {
+                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+            }
+
+            return new ResponseEntity<>(geoCodes, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @GetMapping("/geocode/{country}/{city}")
     public ResponseEntity<GeoCode> getGeocode(@PathVariable String country, @PathVariable String city) {
+
         GeoCode geoCode = geocodeRepository.findByCountryAndCity(country, city);
-        return new ResponseEntity<>(geoCode, HttpStatus.OK);
+
+        if (geoCode != null) {
+            return new ResponseEntity<>(geoCode, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 }

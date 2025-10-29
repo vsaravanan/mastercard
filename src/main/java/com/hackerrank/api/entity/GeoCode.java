@@ -16,6 +16,18 @@ import java.io.Serializable;
 public class GeoCode implements Serializable {
     private String country;
     private String city;
-
     private String code;
+
+    public String getRedisKey() {
+        return country + "_" + city;
+    }
+
+    @Override
+    public String toString() {
+        return "GeoCode{" +
+                "country='" + country + '\'' +
+                ", city='" + city + '\'' +
+                ", code='" + code + '\'' +
+                '}';
+    }
 }

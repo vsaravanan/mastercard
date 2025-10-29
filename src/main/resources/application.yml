@@ -1,5 +1,6 @@
 server:
   port: 8000
-redis:
-  host: 127.0.0.1
-  port: 6379
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 6379
